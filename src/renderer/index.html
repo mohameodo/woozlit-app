@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Woozlit — Local AI Desktop</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ── Sidebar ─────────────────────────────────────────────── -->
+    <aside id="sidebar">
+      <div id="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Woozlit</span>
+      </div>
+
+      <nav id="nav">
+        <button class="nav-btn active" data-tab="chat">
+          <span class="nav-icon">💬</span>
+          <span>Chat</span>
+        </button>
+        <button class="nav-btn" data-tab="wcode">
+          <span class="nav-icon">🤖</span>
+          <span>wcode</span>
+        </button>
+        <button class="nav-btn" data-tab="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div id="sidebar-footer">
+        <div id="ollama-status">
+          <span id="status-dot" class="dot offline"></span>
+          <span id="status-label">Checking…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main content ───────────────────────────────────────── -->
+    <main id="content">
+
+      <!-- ── CHAT TAB ── -->
+      <section id="tab-chat" class="tab active">
+        <header class="tab-header">
+          <h1>AI Chat <span class="badge">Local</span></h1>
+          <div class="header-controls">
+            <select id="chat-model-select" class="model-select">
+              <option value="">Loading models…</option>
+            </select>
+            <button id="chat-clear-btn" class="icon-btn" title="Clear chat">🗑️</button>
+          </div>
+        </header>
+
+        <div id="chat-messages" class="messages-container">
+          <div class="welcome-msg">
+            <div class="welcome-icon">💬</div>
+            <h2>AI Chat</h2>
+            <p>Chat with any model running locally via <strong>Ollama</strong>.<br>
+               All processing happens on your machine — no data leaves your device.</p>
+            <div class="tip">Tip: Make sure <code>ollama serve</code> is running.</div>
+          </div>
+        </div>
+
+        <div id="chat-input-area" class="input-area">
+          <textarea id="chat-input" placeholder="Type a message… (Shift+Enter for new line, Enter to send)"
+            rows="1" autocomplete="off"></textarea>
+          <button id="chat-send-btn" class="send-btn">
+            <span>Send</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ── WCODE TAB ── -->
+      <section id="tab-wcode" class="tab">
+        <header class="tab-header">
+          <h1>wcode <span class="badge agent">Agent</span></h1>
+          <div class="header-controls">
+            <select id="wcode-model-select" class="model-select">
+              <option value="">Loading models…</option>
+            </select>
+            <button id="wcode-clear-btn" class="icon-btn" title="Clear session">🗑️</button>
+          </div>
+        </header>
+
+        <div id="wcode-messages" class="messages-container">
+          <div class="welcome-msg">
+            <div class="welcome-icon">🤖</div>
+            <h2>wcode — AI Coding Agent</h2>
+            <p>Your fully local AI coding assistant. Ask it to write, review, debug, explain, or refactor code.</p>
+            <div class="examples">
+              <button class="example-btn" data-prompt="Write a Python function to sort a list of dictionaries by a key">✍️ Write code</button>
+              <button class="example-btn" data-prompt="Review this code and suggest improvements:\n\n">🔍 Review code</button>
+              <button class="example-btn" data-prompt="Explain how async/await works in JavaScript">📖 Explain concept</button>
+              <button class="example-btn" data-prompt="Debug this error and fix it:\n\n">🐛 Debug error</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="wcode-input-area" class="input-area">
+          <textarea id="wcode-input"
+            placeholder="Ask wcode to write, review, debug, or explain code… (Shift+Enter for new line)"
+            rows="1" autocomplete="off"></textarea>
+          <button id="wcode-send-btn" class="send-btn agent-btn">
+            <span>Run</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ── SETTINGS TAB ── -->
+      <section id="tab-settings" class="tab">
+        <header class="tab-header">
+          <h1>Settings</h1>
+        </header>
+
+        <div class="settings-body">
+          <div class="settings-group">
+            <h3>Ollama Connection</h3>
+            <p class="setting-desc">Woozlit uses <a href="#" id="ollama-link">Ollama</a> to run AI models locally on your machine.</p>
+
+            <div class="setting-row">
+              <label>Ollama URL</label>
+              <input id="ollama-url-input" type="text" value="http://127.0.0.1:11434"
+                     placeholder="http://127.0.0.1:11434" />
+            </div>
+
+            <div class="setting-row">
+              <label>Connection status</label>
+              <div class="status-row">
+                <span id="settings-status-dot" class="dot offline"></span>
+                <span id="settings-status-label">Checking…</span>
+                <button id="reconnect-btn" class="small-btn">Reconnect</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>Available Models</h3>
+            <p class="setting-desc">Models installed in Ollama and available for use.</p>
+            <div id="models-list" class="models-list">
+              <span class="muted">Loading…</span>
+            </div>
+            <p class="setting-desc" style="margin-top:12px">
+              Install new models via terminal: <code>ollama pull llama3</code>
+            </p>
+          </div>
+
+          <div class="settings-group">
+            <h3>Default Models</h3>
+            <div class="setting-row">
+              <label>Chat default model</label>
+              <select id="default-chat-model" class="model-select"></select>
+            </div>
+            <div class="setting-row">
+              <label>wcode default model</label>
+              <select id="default-wcode-model" class="model-select"></select>
+            </div>
+            <button id="save-defaults-btn" class="primary-btn">Save defaults</button>
+          </div>
+
+          <div class="settings-group">
+            <h3>About Woozlit</h3>
+            <p class="setting-desc">Version 1.0.0 — Fully local AI desktop app.</p>
+            <p class="setting-desc">All AI processing happens on-device. No data is sent to any cloud service.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
